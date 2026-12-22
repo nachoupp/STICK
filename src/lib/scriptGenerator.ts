@@ -255,7 +255,7 @@ export function generateCommandScript(config: ConfigState): string {
     if (shouldDownloadRetroArch) {
       lines.push(
         'echo "[RetroArch 32-bit]"',
-        'RA_VER="$(curl -fsSL "https://buildbot.libretro.com/stable/" | grep -oE \'href="[0-9]+\\.[0-9]+\\.[0-9]+/"\' | sed -E \'s/href="([^"]+)\\//\\1/\' | sort -V | tail -n 1)"',
+        'RA_VER="$(curl -fsSL "https://buildbot.libretro.com/stable/" | python3 -c "import re,sys; vs=sorted(set(re.findall(r\x27/stable/(\\d+\\.\\d+\\.\\d+)/\x27, sys.stdin.read())), key=lambda v: tuple(map(int, v.split(\x27.\x27)))); print(vs[-1] if vs else \x27\x27)" 2>/dev/null)"',
         'if [ -n "$RA_VER" ]; then',
         '  RA_URL="https://buildbot.libretro.com/stable/${RA_VER}/android/RetroArch_ra32.apk"',
         '  echo "  -> Descargando RetroArch ${RA_VER} (32-bit): $RA_URL"',
